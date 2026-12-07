@@ -1,0 +1,548 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>TripSplit</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f5f0e8;--card:rgba(255,252,247,.90);--nav:rgba(255,252,247,.84);--inp:rgba(255,255,255,.85);--tx:#1a242b;--mu:#55636e;--pr:#c86442;--nv:#0f2e3a;--bd:rgba(28,40,48,.13);--ok:#15803d;--bad:#dc2626;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0b1822;--card:rgba(13,26,37,.82);--nav:rgba(11,22,32,.78);--inp:rgba(9,19,28,.72);--tx:#f1f5f9;--mu:#a3b4c2;--nv:#0d2b38;--bd:rgba(255,255,255,.14);--pr:#de7a56;--ok:#4ade80;--bad:#f87171}}
+*{box-sizing:border-box}html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;min-height:100vh;background-color:var(--bg);background-image:linear-gradient(180deg,rgba(18,22,28,.20) 0%,rgba(18,22,28,.36) 100%),url('bg.jpg');background-size:cover;background-position:center;background-attachment:fixed;color:var(--tx);font:15px/1.5 system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+header{background:rgba(10,28,38,.62);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);color:#fff;padding:16px 20px;display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;border-bottom:1px solid rgba(255,255,255,.14)}
+header h1{margin:0;font-family:'Playfair Display',Georgia,serif;font-size:23px;font-weight:700;letter-spacing:.01em}header small{opacity:.88;display:block;font-size:12.5px}
+.hdr-r{display:flex;align-items:center;gap:8px;font-size:13px}
+.hdr-r button{background:rgba(255,255,255,.14);color:#fff;border:1px solid rgba(255,255,255,.28);border-radius:9px;padding:5px 12px;font:inherit;cursor:pointer;transition:background .15s}
+.hdr-r button:hover{background:rgba(255,255,255,.25)}
+nav{display:flex;gap:6px;overflow-x:auto;padding:10px 14px;background:var(--nav);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-bottom:1px solid var(--bd);position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+nav button{flex:0 0 auto;border:0;background:none;color:var(--mu);padding:8px 15px;border-radius:20px;font:inherit;font-weight:600;cursor:pointer;transition:all .15s}
+nav button.on{background:var(--pr);color:#fff;box-shadow:0 3px 12px rgba(200,100,66,.35)}
+main{max-width:760px;margin:0 auto;padding:22px 14px 44px}
+.card{background:var(--card);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:1px solid var(--bd);border-radius:18px;padding:20px;margin-bottom:16px;box-shadow:0 12px 36px rgba(0,0,0,.16)}
+h2{font-family:'Playfair Display',Georgia,serif;font-size:20px;font-weight:700;margin:0 0 12px;letter-spacing:-.01em}h3{font-size:14px;margin:12px 0 6px;color:var(--mu)}
+label{display:block;font-size:12px;color:var(--mu);margin:9px 0 4px;font-weight:600}
+input,select,textarea{width:100%;padding:9px 11px;border:1px solid var(--bd);border-radius:10px;background:var(--inp);color:var(--tx);font:inherit}
+input:focus,select:focus,textarea:focus{outline:2px solid rgba(222,122,86,.4);border-color:var(--pr)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row>*{flex:1 1 120px}
+button.b{background:var(--pr);color:#fff;border:0;border-radius:10px;padding:9px 16px;font:inherit;font-weight:600;cursor:pointer;transition:opacity .15s}
+button.b:hover{opacity:.92}
+button.g{background:rgba(255,255,255,.06);border:1px solid var(--bd);color:var(--tx);border-radius:10px;padding:6px 11px;font:inherit;cursor:pointer}
+button.d{color:var(--bad)}.pill{display:inline-block;padding:2px 9px;border-radius:10px;font-size:11px;font-weight:700;background:var(--bd);color:var(--tx)}
+.pos{color:var(--ok);font-weight:700}.neg{color:var(--bad);font-weight:700}.mu{color:var(--mu);font-size:13px}
+.li{display:flex;justify-content:space-between;gap:8px;padding:10px 0;border-bottom:1px solid var(--bd);align-items:center}.li:last-child{border:0}
+.bar{height:10px;background:var(--pr);border-radius:5px;min-width:2px}.chk{display:flex;gap:8px;align-items:center;margin:4px 0}.chk input{width:auto}
+.leg{margin:4px 0 4px 14px;padding-left:12px;border-left:3px dashed var(--pr)}
+.err{color:var(--bad);font-size:13px;margin:6px 0;padding:8px 10px;background:rgba(220,38,38,.12);border-radius:8px}
+.ok{color:var(--ok);font-size:13px;margin:6px 0;padding:8px 10px;background:rgba(22,163,74,.12);border-radius:8px}
+.empty{text-align:center;color:var(--mu);padding:18px}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;word-break:break-all}
+</style></head><body>
+<header>
+  <div><h1>🧭 TripSplit</h1><small id="sub">Plan · Collaborate · Track · Settle</small></div>
+  <div class="hdr-r" id="hdrUser"></div>
+</header>
+<nav id="nav"></nav><main id="main"><div class="empty">Loading…</div></main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script>
+const MODES={cab:'🚕 Car/Cab',bus:'🚌 Bus',train:'🚆 Train',flight:'✈️ Flight',bike:'🏍️ Bike',walk:'🚶 Walking'};
+const CATS=['stay','food','transport','activities','shopping','other'];
+const S={
+  user:null, uid:null, code:null, invite:null, authMode:'signin', authMsg:'',
+  myTrips:[], trip:null, members:[], stops:[], exps:[], invites:[],
+  tab:'trip', err:'', notice:'', ready:false, edit:null, insAt:null, editE:null, dirty:false
+};
+
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const cur=()=>S.trip?.currency||'₹';
+const fm=m=>(m<0?'-':'')+cur()+(Math.abs(m)/100).toLocaleString('en-IN',{minimumFractionDigits:Math.abs(m)%100?2:0,maximumFractionDigits:2});
+const me=()=>S.members.find(m=>m.user_id===S.uid);
+const isAdmin=()=>me()?.role==='admin';
+const mname=id=>S.members.find(m=>m.id===id)?.name||'Unknown';
+const displayName=()=>S.user?.user_metadata?.full_name||S.user?.email?.split('@')[0]||'Traveler';
+
+/* ---------- deterministic money logic (integer paise) ---------- */
+function eligible(m,day){return m.join_day<=day&&(m.leave_day==null||day<=m.leave_day)}
+function equalSplit(total,ids){ // largest-remainder: shares always sum to total exactly
+  const ids2=[...ids].sort(),n=ids2.length,b=Math.floor(total/n),r=total-b*n,o={};
+  ids2.forEach((id,i)=>o[id]=b+(i<r?1:0));return o;
+}
+function balances(){
+  const t={};S.members.forEach(m=>t[m.id]={paid:0,share:0});
+  S.exps.forEach(e=>{
+    if(!t[e.paid_by])t[e.paid_by]={paid:0,share:0};
+    t[e.paid_by].paid+=e.amount_paise;
+    for(const[k,v]of Object.entries(e.shares||{})){(t[k]??={paid:0,share:0}).share+=v;}
+  });
+  Object.values(t).forEach(x=>x.net=x.paid-x.share);
+  return t;
+}
+function settleGreedy(bal){
+  const c=[],d=[];for(const[id,x]of Object.entries(bal)){x.net>0?c.push({id,a:x.net}):x.net<0&&d.push({id,a:-x.net});}
+  const out=[];
+  while(c.length&&d.length){
+    c.sort((a,b)=>b.a-a.a);d.sort((a,b)=>b.a-a.a);
+    const p=Math.min(c[0].a,d[0].a);
+    out.push({from:d[0].id,to:c[0].id,amt:p});
+    c[0].a-=p;d[0].a-=p;
+    if(!c[0].a)c.shift();if(!d[0].a)d.shift();
+  }
+  return out;
+}
+function settle(bal){ // exact minimum-transaction solver (backtracking DFS for <=14 non-zero balances, greedy fallback above)
+  const items=Object.entries(bal).filter(([,x])=>x.net!==0).map(([id,x])=>({id,n:x.net})).sort((a,b)=>Math.abs(b.n)-Math.abs(a.n));
+  if(items.length>14)return settleGreedy(bal);
+  const nets=items.map(x=>x.n);
+  let best=null;
+  function dfs(i,cur){
+    if(best&&cur.length>=best.length)return;
+    while(i<nets.length&&nets[i]===0)i++;
+    if(i===nets.length){best=[...cur];return;}
+    const seen=new Set();
+    for(let j=i+1;j<nets.length;j++){
+      if(nets[i]*nets[j]<0&&!seen.has(nets[j])){
+        seen.add(nets[j]);
+        const prev=nets[j],amt=Math.abs(nets[i]);
+        nets[j]+=nets[i];
+        cur.push(nets[i]<0?{from:items[i].id,to:items[j].id,amt}:{from:items[j].id,to:items[i].id,amt});
+        dfs(i+1,cur);
+        cur.pop();
+        nets[j]=prev;
+        if(prev+nets[i]===0)break; // exact pair cancellation is always optimal
+      }
+    }
+  }
+  dfs(0,[]);
+  return best||settleGreedy(bal);
+}
+
+/* ---------- URL, Auth, Realtime & Data ---------- */
+const CFG=window.TRIPSPLIT_CONFIG||{};
+let sb=null, rtChannel=null, rtCode=null;
+
+function parseLoc(){
+  const raw=(location.hash||'').slice(1);
+  const [hashPart,hashQuery]=raw.split('?');
+  const qs=new URLSearchParams(hashQuery||location.search);
+  S.code=(hashPart||'').trim().toUpperCase()||null;
+  S.invite=(qs.get('invite')||'').trim()||null;
+}
+function setLoc(code,invite){
+  const h=code?(invite?`#${code}?invite=${encodeURIComponent(invite)}`:`#${code}`):'';
+  if(location.hash!==h)history.replaceState(null,'',location.pathname+location.search+h);
+  parseLoc();
+}
+
+async function syncRealtime(){
+  if(rtChannel&&(rtCode!==S.code||!S.user)){
+    try{await sb.removeChannel(rtChannel);}catch(e){}
+    rtChannel=null;rtCode=null;
+  }
+  if(S.user&&S.code&&!rtChannel){
+    const code=S.code;
+    rtCode=code;
+    const f=`trip_code=eq.${code}`;
+    rtChannel=sb.channel('ts-'+code)
+      .on('postgres_changes',{event:'*',schema:'public',table:'ts_trips',filter:f},()=>load())
+      .on('postgres_changes',{event:'*',schema:'public',table:'ts_members',filter:f},()=>load())
+      .on('postgres_changes',{event:'*',schema:'public',table:'ts_stops',filter:f},()=>load())
+      .on('postgres_changes',{event:'*',schema:'public',table:'ts_expenses',filter:f},()=>load())
+      .on('postgres_changes',{event:'*',schema:'public',table:'ts_invites',filter:f},()=>load())
+      .subscribe();
+  }
+}
+
+async function load(){
+  if(!S.user){
+    S.trip=null;S.members=[];S.stops=[];S.exps=[];S.invites=[];S.myTrips=[];
+    S.ready=true;await syncRealtime();render();return;
+  }
+  try{
+    if(!S.code){
+      S.trip=null;S.members=[];S.stops=[];S.exps=[];S.invites=[];
+      const{data,error}=await sb.from('ts_members')
+        .select('trip_code, role, ts_trips(trip_code, name, origin, dest, start_date, days, currency, closed)')
+        .eq('user_id',S.uid);
+      if(error)throw error;
+      S.myTrips=(data||[]).filter(r=>r.ts_trips).map(r=>({...r.ts_trips,myRole:r.role}));
+      S.err='';S.ready=true;await syncRealtime();render();return;
+    }
+    const[rT,rM,rS,rE]=await Promise.all([
+      sb.from('ts_trips').select('*').eq('trip_code',S.code).maybeSingle(),
+      sb.from('ts_members').select('*').eq('trip_code',S.code).order('join_day').order('joined_at'),
+      sb.from('ts_stops').select('*').eq('trip_code',S.code).order('sort_order'),
+      sb.from('ts_expenses').select('*').eq('trip_code',S.code).order('expense_day').order('created_at')
+    ]);
+    const er=[rT,rM,rS,rE].find(x=>x.error);if(er)throw er.error;
+    S.trip=rT.data||null;
+    S.members=rM.data||[];
+    S.stops=rS.data||[];
+    S.exps=rE.data||[];
+    if(S.trip&&isAdmin()){
+      const{data:inv}=await sb.from('ts_invites').select('*').eq('trip_code',S.code).order('created_at',{ascending:false});
+      S.invites=inv||[];
+    }else{S.invites=[];}
+    S.err='';S.ready=true;await syncRealtime();render();
+  }catch(e){
+    S.err='Sync error: '+(e.message||e);S.ready=true;render();
+  }
+}
+
+async function updRow(table,match,expectedVersion,patch){
+  S.err='';S.notice='';
+  try{
+    let q=sb.from(table).update({...patch,version:expectedVersion+1}).eq('version',expectedVersion);
+    for(const[k,v]of Object.entries(match))q=q.eq(k,v);
+    const{data,error}=await q.select();
+    if(error)throw error;
+    if(!data||!data.length){
+      S.err='Conflict: this item was modified by another member. Reloaded latest data.';
+      await load();return false;
+    }
+    await load();return true;
+  }catch(e){S.err='Save failed: '+(e.message||e);render();return false;}
+}
+
+async function init(){
+  if(!CFG.url||!CFG.key||CFG.url.includes('YOUR-PROJECT')||!window.supabase){
+    document.getElementById('main').innerHTML='<div class="card"><h2>Setup needed</h2><p>Add your Supabase Project URL and <b>anon</b> key to <code>config.js</code>, and run <code>schema.sql</code> in Supabase SQL Editor (see <code>README.md</code>).</p></div>';
+    return;
+  }
+  sb=supabase.createClient(CFG.url,CFG.key);
+  parseLoc();
+  addEventListener('hashchange',()=>{parseLoc();S.ready=false;S.edit=null;S.editE=null;load();});
+  const{data:{session}}=await sb.auth.getSession();
+  S.user=session?.user||null;S.uid=session?.user?.id||null;
+  sb.auth.onAuthStateChange((_ev,sess)=>{
+    S.user=sess?.user||null;S.uid=sess?.user?.id||null;
+    S.err='';S.notice='';S.authMsg='';
+    load();
+  });
+  await load();
+  setInterval(()=>{if(!document.hidden&&!S.dirty&&S.user&&S.code)load();},5000);
+}
+
+/* ---------- views ---------- */
+const TABS=[['trip','Trip'],['route','Route'],['exp','Expenses'],['bal','Balances'],['end','Summary']];
+function render(){
+  const ae=document.activeElement;if(ae&&ae.closest&&ae.closest('#main form')&&S.trip){S.dirty=true;return;}
+  S.dirty=false;
+  const main=document.getElementById('main');
+  document.getElementById('sub').textContent=S.trip
+    ?`${S.trip.name} · ${S.trip.origin} → ${S.trip.dest}${S.trip.closed?' · CLOSED':''}`
+    :'Plan · Collaborate · Track · Settle';
+  document.getElementById('hdrUser').innerHTML=S.user
+    ?`${S.code?`<button onclick="setLoc(null,null);load()">All trips</button>`:''}<span>${esc(displayName())}</span><button onclick="signOut()">Sign out</button>`
+    :'';
+  document.getElementById('nav').innerHTML=S.user&&S.trip&&me()
+    ?TABS.map(([k,l])=>`<button class="${S.tab===k?'on':''}" onclick="S.tab='${k}';render()">${l}</button>`).join('')
+    :'';
+  if(!S.ready){main.innerHTML='<div class="empty">Loading…</div>';return;}
+  let h=S.err?`<div class="err">${esc(S.err)}</div>`:'';
+  if(S.notice)h+=`<div class="ok">${esc(S.notice)}</div>`;
+  if(!S.user)h+=vAuth();
+  else if(!S.code)h+=vCreate();
+  else if(!S.trip||!me())h+=vJoin();
+  else h+=({trip:vTrip,route:vRoute,exp:vExp,bal:vBal,end:vEnd})[S.tab]();
+  main.innerHTML=h;
+}
+document.addEventListener('focusout',()=>setTimeout(()=>{if(S.dirty&&!document.activeElement?.closest?.('#main form'))render();},50));
+
+function vAuth(){
+  const up=S.authMode==='signup';
+  return `<div class="card"><h2>${up?'Create TripSplit account':'Sign in to TripSplit'}</h2>
+  <p class="mu">${S.code?`Sign in to open or join trip <b>${esc(S.code)}</b>.`:'Authenticated accounts keep your trips, roles, and expenses secure across devices.'}</p>
+  ${S.authMsg?`<div class="ok">${esc(S.authMsg)}</div>`:''}
+  <form onsubmit="return doAuth(event)">
+    ${up?'<label>Display name</label><input name="name" required placeholder="e.g. Aman">':''}
+    <label>Email</label><input type="email" name="email" required placeholder="you@example.com">
+    <label>Password</label><input type="password" name="pw" required minlength="6" placeholder="At least 6 characters">
+    <p><button class="b">${up?'Create account':'Sign in'}</button>
+    <button type="button" class="g" onclick="S.authMode='${up?'signin':'signup'}';S.authMsg='';S.err='';render()">${up?'Already have an account? Sign in':'Need an account? Sign up'}</button></p>
+  </form></div>`;
+}
+async function doAuth(e){
+  e.preventDefault();S.err='';S.authMsg='';
+  const f=new FormData(e.target),email=f.get('email').trim(),pw=f.get('pw'),name=(f.get('name')||'').trim();
+  try{
+    if(S.authMode==='signup'){
+      const{data,error}=await sb.auth.signUp({email,password:pw,options:{data:{full_name:name}}});
+      if(error)throw error;
+      if(data.user&&!data.session){S.authMsg='Account created! Check your email to confirm, then sign in.';render();}
+    }else{
+      const{error}=await sb.auth.signInWithPassword({email,password:pw});
+      if(error)throw error;
+    }
+  }catch(err){S.err=err.message||String(err);render();}
+  return false;
+}
+async function signOut(){await sb.auth.signOut();}
+
+function vCreate(){
+  const myList=S.myTrips.length
+    ?`<div class="card"><h2>Your trips</h2>${S.myTrips.map(t=>`<div class="li"><div><b>${esc(t.name)}</b> <span class="pill">${esc(t.trip_code)}</span> <span class="pill">${esc(t.myRole)}</span>${t.closed?' <span class="pill">CLOSED</span>':''}<br><span class="mu">${esc(t.origin)} → ${esc(t.dest)} · ${esc(t.start_date)}</span></div><button class="b" onclick="setLoc('${esc(t.trip_code)}',null);load()">Open</button></div>`).join('')}</div>`
+    :'';
+  return myList+`<div class="card"><h2>Create a trip</h2><form onsubmit="return createTrip(event)">
+<label>Trip name</label><input name="name" required value="Rajasthan Trip">
+<label>Your name on this trip</label><input name="me" required value="${esc(displayName())}">
+<div class="row"><div><label>Origin</label><input name="origin" required value="Delhi"></div><div><label>Destination</label><input name="dest" required value="Udaipur"></div></div>
+<div class="row"><div><label>Start date</label><input type="date" name="start" required value="${new Date().toISOString().slice(0,10)}"></div><div><label>Days</label><input type="number" name="days" min="1" value="6"></div><div><label>Currency</label><input name="cur" value="₹"></div></div>
+<p><button class="b">Create trip</button> <button type="button" class="g" onclick="demo()">Load demo trip</button></p></form></div>
+<div class="card"><h2>Join with an invite link or code</h2><form onsubmit="return openInviteForm(event)">
+<div class="row"><div><label>Trip code</label><input name="c" placeholder="e.g. AB12CD" required></div><div><label>Invite token</label><input name="t" placeholder="Paste invite token" required></div></div>
+<p><button class="b">Continue to join</button></p></form></div>`;
+}
+function openInviteForm(e){
+  e.preventDefault();
+  const f=new FormData(e.target);
+  setLoc(f.get('c').trim().toUpperCase(),f.get('t').trim());
+  load();return false;
+}
+async function createTrip(e){
+  e.preventDefault();S.err='';S.notice='';
+  const f=new FormData(e.target),g=k=>f.get(k);
+  try{
+    const{data,error}=await sb.rpc('create_trip_with_setup',{
+      p_name:g('name'),p_origin:g('origin'),p_dest:g('dest'),
+      p_start_date:g('start'),p_days:+g('days')||1,p_currency:g('cur')||'₹',p_member_name:g('me')
+    });
+    if(error)throw error;
+    setLoc(data.trip_code,null);S.tab='trip';
+    S.notice='Trip created! Share an invite link from the Trip tab.';
+    await load();
+  }catch(err){S.err=err.message||String(err);render();}
+  return false;
+}
+async function demo(){
+  S.err='';S.notice='';
+  try{
+    const{data,error}=await sb.rpc('create_demo_trip',{p_member_name:displayName()});
+    if(error)throw error;
+    setLoc(data.trip_code,null);S.tab='trip';
+    S.notice='Demo trip loaded (Neha joins on Day 4).';
+    await load();
+  }catch(err){S.err=err.message||String(err);render();}
+}
+
+function vJoin(){
+  return `<div class="card"><h2>Join trip ${esc(S.code)}</h2>
+  <p class="mu">Trips require a valid invite link from a trip Admin. You'll be included only in expenses from your join day onward.</p>
+  <form onsubmit="return joinTrip(event)">
+    <label>Invite token</label><input name="tok" required value="${esc(S.invite||'')}" placeholder="Paste invite token from your Admin">
+    <label>Your name</label><input name="n" required value="${esc(displayName())}">
+    <label>Joining on day</label><input type="number" name="d" min="1" value="1">
+    <p><button class="b">Join trip</button> <button type="button" class="g" onclick="setLoc(null,null);load()">Back</button></p>
+  </form></div>`;
+}
+async function joinTrip(e){
+  e.preventDefault();S.err='';S.notice='';
+  const f=new FormData(e.target);
+  try{
+    const{error}=await sb.rpc('join_trip_with_token',{
+      p_trip_code:S.code,p_token:f.get('tok').trim(),
+      p_member_name:f.get('n').trim(),p_join_day:+f.get('d')||1
+    });
+    if(error)throw error;
+    setLoc(S.code,null);
+    await load();
+  }catch(err){S.err=err.message||String(err);render();}
+  return false;
+}
+
+function curDay(){
+  if(!S.trip)return 1;
+  const d=Math.floor((Date.now()-new Date(S.trip.start_date))/864e5)+1;
+  return Math.min(Math.max(d,1),S.trip.days);
+}
+
+function vTrip(){
+  const T=S.trip,a=isAdmin(),base=location.origin+location.pathname;
+  const invHtml=a?`<div class="card"><h2>Invite links (Admin only)</h2>
+    <p class="mu">Share an expiring invite link so authenticated friends can join <b>${esc(T.trip_code)}</b>.</p>
+    <p><button class="b" onclick="createInvite()">+ New 7-day invite link</button></p>
+    ${S.invites.length?S.invites.map(inv=>{
+      const url=`${base}#${T.trip_code}?invite=${inv.token}`;
+      const exp=new Date(inv.expires_at)<=new Date();
+      const active=!inv.revoked&&!exp;
+      return `<div class="li"><div><span class="pill">${active?'Active':inv.revoked?'Revoked':'Expired'}</span> <span class="mu">Uses: ${inv.uses}${inv.max_uses?'/'+inv.max_uses:''} · expires ${esc(inv.expires_at.slice(0,10))}</span><br><span class="mono">${esc(url)}</span></div>
+      <div style="white-space:nowrap">${active?`<button class="g" onclick="copyText('${esc(url)}')">Copy</button> <button class="g d" onclick="revokeInvite('${inv.token}')">Revoke</button>`:''}</div></div>`;
+    }).join(''):'<div class="empty">No invite links yet.</div>'}
+  </div>`:'';
+
+  return `<div class="card"><h2>${esc(T.name)}</h2><p class="mu">${esc(T.origin)} → ${esc(T.dest)} · starts ${esc(T.start_date)} · ${T.days} days · ${esc(T.currency)}</p>
+<p>Trip code: <span class="pill" style="font-size:15px">${esc(T.trip_code)}</span></p>
+${T.closed?'<p class="pos">Trip closed — see Summary.</p>':a?'<button class="b" onclick="closeTrip()">Close trip &amp; generate summary</button>':''}</div>
+${invHtml}
+<div class="card"><h2>Members (${S.members.length})</h2>${S.members.map(m=>`<div class="li"><div><b>${esc(m.name)}</b> <span class="pill">${esc(m.role)}</span> ${m.user_id?'':'<span class="pill">offline</span>'}<br><span class="mu">Joined day ${m.join_day}${m.leave_day!=null?` · left after day ${m.leave_day}`:''}</span></div>
+${a?`<div>${m.leave_day==null?`<button class="g" onclick="leave('${m.id}',${m.version})">Mark left</button>`:`<button class="g" onclick="updRow('ts_members',{id:'${m.id}',trip_code:S.code},${m.version},{leave_day:null})">Rejoin</button>`}${m.user_id!==S.uid?` <button class="g" onclick="updRow('ts_members',{id:'${m.id}',trip_code:S.code},${m.version},{role:'${m.role==='admin'?'member':'admin'}'})">${m.role==='admin'?'Demote':'Make admin'}</button>`:''}</div>`:''}</div>`).join('')}
+${a?`<h3>Add an offline member manually</h3><form onsubmit="return addM(event)"><div class="row"><input name="n" placeholder="Name" required><input type="number" name="d" min="1" value="${curDay()}" title="Join day"><button class="b">Add</button></div></form>`:''}</div>`;
+}
+async function createInvite(){
+  S.err='';S.notice='';
+  try{
+    const{error}=await sb.from('ts_invites').insert({trip_code:S.code,created_by:S.uid});
+    if(error)throw error;
+    await load();
+  }catch(e){S.err=e.message||String(e);render();}
+}
+async function revokeInvite(tok){
+  S.err='';
+  try{
+    const{error}=await sb.from('ts_invites').update({revoked:true}).eq('token',tok).eq('trip_code',S.code);
+    if(error)throw error;
+    await load();
+  }catch(e){S.err=e.message||String(e);render();}
+}
+async function copyText(txt){
+  S.err='';S.notice='';
+  try{
+    if(!navigator.clipboard?.writeText)throw new Error('Clipboard unavailable');
+    await navigator.clipboard.writeText(txt);
+    S.notice='Invite link copied to clipboard.';
+  }catch(_e){
+    S.err='Could not copy automatically — please copy the invite URL manually.';
+  }
+  render();
+}
+function leave(id,ver){updRow('ts_members',{id,trip_code:S.code},ver,{leave_day:curDay()});}
+async function addM(e){
+  e.preventDefault();S.err='';
+  const f=new FormData(e.target);
+  try{
+    const{error}=await sb.from('ts_members').insert({trip_code:S.code,user_id:null,name:f.get('n').trim(),join_day:+f.get('d')||1,leave_day:null,role:'member'});
+    if(error)throw error;
+    e.target.reset();await load();
+  }catch(err){S.err=err.message||String(err);render();}
+  return false;
+}
+async function closeTrip(){
+  if(await updRow('ts_trips',{trip_code:S.code},S.trip.version,{closed:true}))S.tab='end';
+}
+
+function vRoute(){
+  const a=!S.trip.closed;let h='<div class="card"><h2>Route</h2>';
+  if(!S.stops.length)h+='<div class="empty">No stops yet.</div>';
+  S.stops.forEach((s,i)=>{
+    const nx=S.stops[i+1];
+    h+=`<div class="li" style="align-items:flex-start"><div><b>📍 ${i+1}. ${esc(s.name)}</b><br><span class="mu">${esc(s.arr?'Arr '+s.arr.replace('T',' '):'')} ${esc(s.dep?'· Dep '+s.dep.replace('T',' '):'')} ${s.stay?'· '+esc(s.stay):''}</span>${s.notes?`<br><span class="mu">📝 ${esc(s.notes)}</span>`:''}</div>
+${a?`<div style="white-space:nowrap"><button class="g" onclick="mv(${i},-1)">↑</button> <button class="g" onclick="mv(${i},1)">↓</button> <button class="g" onclick="editStop('${s.id}')">✎</button> <button class="g d" onclick="delStop('${s.id}')">✕</button></div>`:''}</div>`;
+    if(nx)h+=`<div class="leg"><select ${a?'':'disabled'} onchange="updRow('ts_stops',{id:'${s.id}',trip_code:S.code},${s.version},{mode:this.value})">${Object.entries(MODES).map(([k,v])=>`<option value="${k}" ${s.mode===k?'selected':''}>${v} → ${esc(nx.name)}</option>`).join('')}</select>${a?`<button class="g" style="margin-top:4px" onclick="addAfter(${i})">+ add stop here</button>`:''}</div>`;
+  });
+  h+='</div>';
+  if(a)h+=`<div class="card"><h2 id="sf">${S.edit?'Edit stop':'Add stop'}</h2>${stopForm()}</div>`;
+  return h;
+}
+function stopForm(){
+  const e=S.stops.find(s=>s.id===S.edit)||{},pos=S.insAt??S.stops.length;
+  return `<form onsubmit="return saveStop(event)"><label>Place</label><input name="name" required value="${esc(e.name)}">
+${S.edit?'':`<label>Position</label><select name="pos">${S.stops.map((s,i)=>`<option value="${i+1}" ${pos===i+1?'selected':''}>After ${esc(s.name)}</option>`).join('')}<option value="0">At the very start</option></select>`}
+<div class="row"><div><label>Arrival</label><input type="datetime-local" name="arr" value="${esc(e.arr)}"></div><div><label>Departure</label><input type="datetime-local" name="dep" value="${esc(e.dep)}"></div></div>
+<label>Stay duration</label><input name="stay" placeholder="e.g. 2 nights" value="${esc(e.stay)}"><label>Notes</label><textarea name="notes" rows="2">${esc(e.notes)}</textarea>
+<p><button class="b">${S.edit?'Save':'Add stop'}</button> ${S.edit?'<button type="button" class="g" onclick="S.edit=null;render()">Cancel</button>':''}</p></form>`;
+}
+function orderFor(pos){
+  const l=S.stops,p=Math.min(pos,l.length);
+  const lo=p>0?l[p-1].sort_order:(l[0]?.sort_order??1)-2,hi=l[p]?.sort_order??lo+2;
+  return(lo+hi)/2;
+}
+async function saveStop(e){
+  e.preventDefault();S.err='';
+  const f=new FormData(e.target),d={name:f.get('name').trim(),arr:f.get('arr'),dep:f.get('dep'),stay:f.get('stay'),notes:f.get('notes')};
+  if(S.edit){
+    const curS=S.stops.find(x=>x.id===S.edit);
+    if(curS&&await updRow('ts_stops',{id:S.edit,trip_code:S.code},curS.version,d))S.edit=null;
+  }else{
+    try{
+      const{error}=await sb.from('ts_stops').insert({...d,trip_code:S.code,mode:'cab',sort_order:orderFor(+f.get('pos'))});
+      if(error)throw error;
+      S.insAt=null;await load();
+    }catch(err){S.err=err.message||String(err);render();}
+  }
+  return false;
+}
+function addAfter(i){S.insAt=i+1;S.edit=null;render();document.getElementById('sf')?.scrollIntoView();}
+function editStop(id){S.edit=id;render();document.getElementById('sf')?.scrollIntoView();}
+async function delStop(id){
+  if(S.stops.length<=2){S.err='A route needs at least an origin and a destination.';render();return;}
+  try{const{error}=await sb.from('ts_stops').delete().eq('id',id).eq('trip_code',S.code);if(error)throw error;await load();}
+  catch(e){S.err=e.message||String(e);render();}
+}
+async function mv(i,d){
+  const a=S.stops[i],b=S.stops[i+d];if(!b)return;
+  S.err='';
+  try{
+    const{error}=await sb.rpc('swap_stop_orders',{p_trip_code:S.code,p_stop_a:a.id,p_stop_b:b.id,p_ver_a:a.version,p_ver_b:b.version});
+    if(error)throw error;
+    await load();
+  }catch(e){S.err=e.message||String(e);await load();}
+}
+
+function vExp(){
+  const T=S.trip,e=S.editE||{},a=isAdmin(),day=e.expense_day||curDay(),ex=T.closed,myId=me()?.id;
+  const ids=new Set(Object.keys(e.shares||{}));
+  const list=S.exps.length?S.exps.map(x=>`<div class="li"><div><b>${esc(x.title)}</b> <span class="pill">${esc(x.category)}</span><br><span class="mu">Day ${x.expense_day} · paid by ${esc(mname(x.paid_by))} · ${Object.keys(x.shares).length} sharing${x.split_type==='exact'?' (exact)':''}</span></div><div style="text-align:right"><b>${fm(x.amount_paise)}</b>${ex?'':`<br><button class="g" onclick="S.editE=S.exps.find(z=>z.id==='${x.id}');render()">✎</button> <button class="g d" onclick="delExp('${x.id}')">✕</button>`}</div></div>`).join(''):'<div class="empty">No expenses yet. Add the first one below.</div>';
+  return `<div class="card"><h2>Expenses</h2>${list}</div>`+(ex?'':`<div class="card"><h2>${e.id?'Edit':'Add'} expense</h2><form onsubmit="return saveExp(event)" oninput="preview(this)" id="ef">
+<label>Title</label><input name="title" required value="${esc(e.title)}"><div class="row"><div><label>Amount (${esc(cur())})</label><input name="amt" type="number" step="0.01" min="0.01" required value="${e.amount_paise?e.amount_paise/100:''}"></div>
+<div><label>Day (1–${T.days})</label><input name="day" type="number" min="1" max="${T.days}" value="${day}" onchange="dayChg(this.form)"></div></div>
+<div class="row"><div><label>Category</label><select name="cat">${CATS.map(c=>`<option ${e.category===c?'selected':''}>${c}</option>`).join('')}</select></div>
+<div><label>Paid by</label><select name="paid">${S.members.map(m=>`<option value="${m.id}" ${(e.paid_by||myId)===m.id?'selected':''}>${esc(m.name)}</option>`).join('')}</select></div>
+<div><label>Split</label><select name="type" onchange="preview(this.form)"><option value="equal">Equal</option><option value="exact" ${e.split_type==='exact'?'selected':''}>Exact amounts</option></select></div></div>
+<label>Split among</label><div id="ppl">${S.members.map(m=>{const el=eligible(m,day),on=e.id?ids.has(m.id):el;return `<div class="chk"><input type="checkbox" name="p" value="${m.id}" ${on?'checked':''} ${!el&&!a?'disabled':''} onchange="preview(this.form)"><span>${esc(m.name)}${!el?` <span class="mu">(not on trip day ${day}${a?' — admin may include':''})</span>`:''}</span><input type="number" step="0.01" class="ex" data-id="${m.id}" placeholder="exact" style="width:90px;margin-left:auto;display:${e.split_type==='exact'?'':'none'}" value="${e.shares?.[m.id]&&e.split_type==='exact'?e.shares[m.id]/100:''}"></div>`;}).join('')}</div>
+<div id="pv" class="mu"></div><p><button class="b">${e.id?'Save changes':'Add expense'}</button> ${e.id?'<button type="button" class="g" onclick="S.editE=null;render()">Cancel</button>':''}</p></form></div>`);
+}
+function dayChg(f){const d=+f.elements.day.value;f.querySelectorAll('input[name=p]').forEach(c=>{const m=S.members.find(x=>x.id===c.value);const el=eligible(m,d);c.checked=el;c.disabled=!el&&!isAdmin();});preview(f);}
+function readForm(f){
+  const total=Math.round(parseFloat(f.elements.amt.value||0)*100),ids=[...f.querySelectorAll('input[name=p]:checked')].map(c=>c.value),exact=f.elements.type.value==='exact';
+  f.querySelectorAll('.ex').forEach(x=>x.style.display=exact?'':'none');
+  let shares={},msg='';
+  if(!ids.length)msg='Select at least one person.';
+  else if(exact){
+    let s=0;ids.forEach(id=>{const v=Math.round(parseFloat(f.querySelector(`.ex[data-id="${id}"]`).value||0)*100);shares[id]=v;s+=v;});
+    if(s!==total)msg=`Exact amounts total ${fm(s)} but expense is ${fm(total)} (diff ${fm(total-s)}).`;
+  }else shares=equalSplit(total,ids);
+  return{total,shares,msg};
+}
+function preview(f){const r=readForm(f);document.getElementById('pv').innerHTML=r.msg?`<span class="err">${r.msg}</span>`:Object.entries(r.shares).map(([k,v])=>`${esc(mname(k))}: ${fm(v)}`).join(' · ');}
+async function saveExp(e){
+  e.preventDefault();S.err='';const f=e.target,r=readForm(f);
+  if(r.msg||r.total<=0){document.getElementById('pv').innerHTML=`<span class="err">${r.msg||'Enter an amount.'}</span>`;return false;}
+  const el=f.elements,payload={title:el.title.value.trim(),amount_paise:r.total,category:el.cat.value,expense_day:+el.day.value,paid_by:el.paid.value,split_type:el.type.value,shares:r.shares};
+  if(S.editE){
+    if(await updRow('ts_expenses',{id:S.editE.id,trip_code:S.code},S.editE.version,payload))S.editE=null;
+  }else{
+    try{
+      const{error}=await sb.from('ts_expenses').insert({...payload,trip_code:S.code,created_by:S.uid});
+      if(error)throw error;
+      await load();
+    }catch(err){S.err=err.message||String(err);render();}
+  }
+  return false;
+}
+async function delExp(id){
+  try{const{error}=await sb.from('ts_expenses').delete().eq('id',id).eq('trip_code',S.code);if(error)throw error;await load();}
+  catch(e){S.err=e.message||String(e);render();}
+}
+
+function vBal(){
+  const b=balances(),pl=settle(b);
+  return `<div class="card"><h2>Live balances</h2>${S.members.map(m=>{const x=b[m.id]||{paid:0,share:0,net:0};return `<div class="li"><div><b>${esc(m.name)}</b><br><span class="mu">paid ${fm(x.paid)} · share ${fm(x.share)}</span></div><div class="${x.net>=0?'pos':'neg'}">${x.net>0?'gets ':x.net<0?'owes ':''}${fm(Math.abs(x.net))}</div></div>`;}).join('')}</div>
+<div class="card"><h2>Suggested settlement (${pl.length} payment${pl.length===1?'':'s'})</h2>${pl.length?pl.map(p=>`<div class="li"><span>${esc(mname(p.from))} → ${esc(mname(p.to))}</span><b>${fm(p.amt)}</b></div>`).join(''):'<div class="empty">All settled 🎉</div>'}</div>`;
+}
+
+function bars(obj,lab){
+  const mx=Math.max(1,...Object.values(obj));
+  return Object.entries(obj).map(([k,v])=>`<div style="margin:6px 0"><div class="row" style="flex-wrap:nowrap;justify-content:space-between"><span>${esc(lab?lab(k):k)}</span><b style="flex:0 0 auto">${fm(v)}</b></div><div class="bar" style="width:${v/mx*100}%"></div></div>`).join('');
+}
+function vEnd(){
+  const b=balances(),tot=S.exps.reduce((s,e)=>s+e.amount_paise,0),cat={},day={};
+  S.exps.forEach(e=>{cat[e.category]=(cat[e.category]||0)+e.amount_paise;day['Day '+e.expense_day]=(day['Day '+e.expense_day]||0)+e.amount_paise;});
+  const dk=Object.fromEntries(Object.entries(day).sort((a,b)=>+a[0].slice(4)-+b[0].slice(4))),pl=settle(b);
+  return `${S.trip.closed?'':'<div class="card mu">Trip is still open — this is a live preview. Admin can close the trip from the Trip tab.</div>'}
+<div class="card"><h2>Total trip cost</h2><div style="font-size:28px;font-weight:800">${fm(tot)}</div></div>
+<div class="card"><h2>Paid vs consumed</h2>${S.members.map(m=>{const x=b[m.id]||{paid:0,share:0};return `<div class="li"><b>${esc(m.name)}</b><span class="mu">paid <b>${fm(x.paid)}</b> · consumed <b>${fm(x.share)}</b></span></div>`;}).join('')}</div>
+<div class="card"><h2>By category</h2>${bars(cat)||'<div class="empty">No data</div>'}</div>
+<div class="card"><h2>Day-wise spending</h2>${bars(dk)||'<div class="empty">No data</div>'}</div>
+<div class="card"><h2>Settlement plan</h2>${pl.length?pl.map(p=>`<div class="li"><span><b>${esc(mname(p.from))}</b> pays <b>${esc(mname(p.to))}</b></span><b>${fm(p.amt)}</b></div>`).join(''):'<div class="empty">Everyone is settled 🎉</div>'}</div>`;
+}
+
+init();
+</script></body></html>
